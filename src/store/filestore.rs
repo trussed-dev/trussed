@@ -520,6 +520,7 @@ mod tests {
 
     #[test]
     fn actual_path_root() {
+        crate::pipe::initialize_boxes();
         let client_path = path!("/testclient");
         struct DummyStore;
         impl Store for DummyStore {

@@ -260,6 +260,7 @@ macro_rules! setup {
 #[test]
 #[serial]
 fn dummy() {
+    crate::pipe::initialize_boxes();
     setup!(_client);
 }
 
@@ -267,6 +268,7 @@ fn dummy() {
 #[test]
 #[serial]
 fn sign_ed255() {
+    crate::pipe::initialize_boxes();
     // let mut client = setup!();
     setup!(client);
 
@@ -321,6 +323,7 @@ fn sign_ed255() {
 #[test]
 #[serial]
 fn sign_p256() {
+    crate::pipe::initialize_boxes();
     use trussed_core::mechanisms::P256 as _;
     // let mut client = setup!();
     setup!(client);
@@ -361,6 +364,7 @@ fn sign_p256() {
 #[test]
 #[serial]
 fn agree_p256() {
+    crate::pipe::initialize_boxes();
     // let mut client = setup!();
     use trussed_core::mechanisms::P256;
     setup!(client);
@@ -444,6 +448,7 @@ fn agree_p256() {
 #[test]
 #[serial]
 fn sign_p384() {
+    crate::pipe::initialize_boxes();
     use trussed_core::mechanisms::P384 as _;
     // let mut client = setup!();
     setup!(client);
@@ -484,6 +489,7 @@ fn sign_p384() {
 #[test]
 #[serial]
 fn agree_p384() {
+    crate::pipe::initialize_boxes();
     // let mut client = setup!();
     use trussed_core::mechanisms::P384;
     setup!(client);
@@ -567,6 +573,7 @@ fn agree_p384() {
 #[test]
 #[serial]
 fn sign_p521() {
+    crate::pipe::initialize_boxes();
     use trussed_core::mechanisms::P521 as _;
     // let mut client = setup!();
     setup!(client);
@@ -607,6 +614,7 @@ fn sign_p521() {
 #[test]
 #[serial]
 fn agree_p521() {
+    crate::pipe::initialize_boxes();
     // let mut client = setup!();
     use trussed_core::mechanisms::P521;
     setup!(client);
@@ -698,6 +706,7 @@ const AEAD_MECHANISMS: &[trussed_core::types::Mechanism] = &[
 #[test]
 #[serial]
 fn aead_rng_nonce() {
+    crate::pipe::initialize_boxes();
     setup!(client);
     for mechanism in AEAD_MECHANISMS {
         let secret_key = block!(client
@@ -743,6 +752,7 @@ fn aead_rng_nonce() {
 #[test]
 #[serial]
 fn aead_given_nonce() {
+    crate::pipe::initialize_boxes();
     setup!(client);
     for mechanism in AEAD_MECHANISMS {
         let secret_key = block!(client
@@ -796,6 +806,7 @@ fn aead_given_nonce() {
 #[test]
 #[serial]
 fn aead_given_nonce_2() {
+    crate::pipe::initialize_boxes();
     setup!(client);
     for mechanism in AEAD_MECHANISMS {
         let secret_key = block!(client
@@ -851,6 +862,7 @@ fn aead_given_nonce_2() {
 #[test]
 #[serial]
 fn aead() {
+    crate::pipe::initialize_boxes();
     setup!(client);
     for mechanism in AEAD_MECHANISMS {
         let secret_key = block!(client
@@ -897,6 +909,7 @@ fn aead() {
 #[test]
 #[serial]
 fn rng() {
+    crate::pipe::initialize_boxes();
     macro_rules! gen_bytes {
         ($client:expr, $size: expr) => {{
             assert!(($size % 128) == 0);
@@ -1001,6 +1014,7 @@ fn rng() {
 #[test]
 #[serial]
 fn filesystem() {
+    crate::pipe::initialize_boxes();
     let path = PathBuf::from(path!("test_file"));
     setup!(client);
 

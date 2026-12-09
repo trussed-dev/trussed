@@ -2,6 +2,12 @@
 // Ignore lint caused by interchange! macro
 #![allow(clippy::derive_partial_eq_without_eq)]
 
+use core::{
+    ptr::addr_of_mut,
+    sync::atomic::{AtomicBool, Ordering::Relaxed},
+};
+
+use heapless::pool::boxed::{Box, BoxBlock};
 use interchange::{Channel, Requester, Responder};
 use trussed_core::{
     api::{Reply, Request},
@@ -11,9 +17,35 @@ use trussed_core::{
 use crate::backend::BackendId;
 use crate::types::{Context, CoreContext};
 
-pub type TrussedChannel = Channel<Request, Result<Reply, Error>>;
-pub type TrussedResponder<'a> = Responder<'a, Request, Result<Reply, Error>>;
-pub type TrussedRequester<'a> = Requester<'a, Request, Result<Reply, Error>>;
+heapless::box_pool!(RequestPool: Request);
+type RequestBox = Box<RequestPool>;
+
+heapless::box_pool!(ReplyPool: Reply);
+type ReplyBox = Box<ReplyPool>;
+
+/// # SAFETY
+/// Must only be called once in a program.
+#[doc(hidden)]
+pub fn initialize_boxes() {
+    static ONCE: AtomicBool = AtomicBool::new(false);
+    static mut REPLY_BLOCKS: [BoxBlock<Reply>; 2] = [const { BoxBlock::new() }; 2];
+    static mut REQUEST_BLOCKS: [BoxBlock<Request>; 2] = [const { BoxBlock::new() }; 2];
+    if ONCE.swap(true, Relaxed) {
+        return;
+    }
+    let reply_blocks = unsafe { &mut *addr_of_mut!(REPLY_BLOCKS) };
+    let request_blocks = unsafe { &mut *addr_of_mut!(REQUEST_BLOCKS) };
+    for block in reply_blocks {
+        ReplyPool.manage(block);
+    }
+    for block in request_blocks {
+        RequestPool.manage(block);
+    }
+}
+
+pub type TrussedChannel = Channel<RequestBox, Result<ReplyBox, Error>>;
+pub type TrussedResponder<'a> = Responder<'a, RequestBox, Result<ReplyBox, Error>>;
+pub type TrussedRequester<'a> = Requester<'a, RequestBox, Result<ReplyBox, Error>>;
 
 // pub use interchange::TrussedInterchange;
 
@@ -70,6 +102,7 @@ mod tests {
 
     #[test]
     fn test_sizes() {
+        super::initialize_boxes();
         let request_size = mem::size_of::<Request>();
         let reply_size = mem::size_of::<Reply>();
         let channel_size = mem::size_of::<TrussedChannel>();
@@ -78,9 +111,6 @@ mod tests {
         assert!(reply_size <= MAX_SIZE, "reply_size = {request_size}");
 
         // Allow some overhead for the channel metadata
-        assert!(
-            channel_size <= MAX_SIZE + 64,
-            "channel_size = {channel_size}"
-        );
+        assert!(channel_size <= 128, "channel_size = {channel_size}");
     }
 }

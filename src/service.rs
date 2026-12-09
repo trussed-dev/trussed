@@ -8,7 +8,6 @@ use trussed_core::{
     Error, Result,
 };
 
-use crate::backend::{BackendId, CoreOnly, Dispatch};
 use crate::key;
 #[cfg(feature = "crypto-client")]
 use crate::mechanisms;
@@ -20,6 +19,10 @@ use crate::store::{
 };
 use crate::types::ui::{self, Status};
 use crate::types::{Context, CoreContext};
+use crate::{
+    backend::{BackendId, CoreOnly, Dispatch},
+    pipe::ReplyPool,
+};
 
 #[cfg(feature = "attestation-client")]
 pub mod attest;
@@ -848,7 +851,12 @@ impl<P: Platform, D: Dispatch> Service<P, D> {
                     .platform
                     .user_interface()
                     .set_status(ui::Status::Idle);
-                if ep.interchange.respond(reply_result).is_err() && ep.interchange.is_canceled() {
+                if ep
+                    .interchange
+                    .respond(reply_result.map(|reply| ReplyPool.alloc(reply).unwrap()))
+                    .is_err()
+                    && ep.interchange.is_canceled()
+                {
                     info!("Cancelled request");
                     ep.interchange.acknowledge_cancel().ok();
                 };

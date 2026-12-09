@@ -379,6 +379,7 @@ pub fn run<F: FnOnce(&mut Client<'_>)>(backends: &'static [BackendId<runner::id:
 
 #[test]
 fn test_extension() {
+    trussed::pipe::initialize_boxes();
     use extensions::TestClient as _;
 
     let msg = ShortData::from(&[0x01, 0x02, 0x03]);
@@ -403,6 +404,7 @@ fn test_extension() {
 
 #[test]
 fn sample_extension() {
+    trussed::pipe::initialize_boxes();
     use extensions::SampleClient as _;
     use extensions::TestClient as _;
 
@@ -434,6 +436,7 @@ fn sample_extension() {
 
 #[test]
 fn mixed_extension() {
+    trussed::pipe::initialize_boxes();
     use extensions::SampleClient as _;
     use extensions::TestClient as _;
 

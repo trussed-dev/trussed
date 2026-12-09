@@ -104,6 +104,7 @@ mod tests {
 
     #[test]
     fn test_hotp() {
+        crate::pipe::initialize_boxes();
         assert_eq!(hotp_raw(b"\xff", 23, 6), 330795);
 
         // test materials from RFC 4226

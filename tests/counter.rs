@@ -4,6 +4,7 @@ use trussed_core::{syscall, types::Location::*, CounterClient as _};
 
 // #[test]
 // fn counter_implementation() {
+//    trussed::pipe::initialize_boxes();
 //     let result: Result<()> = store::get(|store| {
 
 //         let client_id = "test".into();
@@ -28,6 +29,7 @@ use trussed_core::{syscall, types::Location::*, CounterClient as _};
 
 #[test]
 fn counter_client() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let id = syscall!(client.create_counter(Volatile)).id;
         assert_eq!(syscall!(client.increment_counter(id)).counter, 0);

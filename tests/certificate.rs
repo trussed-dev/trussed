@@ -4,6 +4,7 @@ use trussed_core::{syscall, try_syscall, types::Location::*, CertificateClient a
 
 #[test]
 fn certificate_client() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let fake_der = &[1u8, 2, 3];
         let id = syscall!(client.write_certificate(Volatile, fake_der)).id;

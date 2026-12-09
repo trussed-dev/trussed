@@ -251,6 +251,7 @@ mod tests {
 
     #[test]
     fn keyflags_format() {
+        crate::pipe::initialize_boxes();
         assert_tokens(
             &Flags::empty(),
             &[
