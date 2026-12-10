@@ -468,6 +468,7 @@ pub mod request {
 
         #[cfg(feature = "ui-client")]
         Wink {
+            #[zeroize(skip)]
             duration: Duration,
         }
 
@@ -690,6 +691,7 @@ pub mod reply {
         // UI
         #[cfg(feature = "ui-client")]
         RequestUserConsent {
+            #[zeroize(skip)]
             result: consent::Result,
         }
 
@@ -698,6 +700,7 @@ pub mod reply {
 
         #[cfg(feature = "management-client")]
         Uptime {
+            #[zeroize(skip)]
             uptime: Duration,
         }
 

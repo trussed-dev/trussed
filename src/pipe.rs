@@ -13,14 +13,15 @@ use trussed_core::{
     api::{Reply, Request},
     Error,
 };
+use zeroize::Zeroizing;
 
 use crate::backend::BackendId;
 use crate::types::{Context, CoreContext};
 
-heapless::box_pool!(RequestPool: Request);
+heapless::box_pool!(RequestPool: Zeroizing<Request>);
 type RequestBox = Box<RequestPool>;
 
-heapless::box_pool!(ReplyPool: Reply);
+heapless::box_pool!(ReplyPool: Zeroizing<Reply>);
 type ReplyBox = Box<ReplyPool>;
 
 /// # SAFETY
@@ -28,8 +29,8 @@ type ReplyBox = Box<ReplyPool>;
 #[doc(hidden)]
 pub fn initialize_boxes() {
     static ONCE: AtomicBool = AtomicBool::new(false);
-    static mut REPLY_BLOCKS: [BoxBlock<Reply>; 2] = [const { BoxBlock::new() }; 2];
-    static mut REQUEST_BLOCKS: [BoxBlock<Request>; 2] = [const { BoxBlock::new() }; 2];
+    static mut REPLY_BLOCKS: [BoxBlock<Zeroizing<Reply>>; 2] = [const { BoxBlock::new() }; 2];
+    static mut REQUEST_BLOCKS: [BoxBlock<Zeroizing<Request>>; 2] = [const { BoxBlock::new() }; 2];
     if ONCE.swap(true, Relaxed) {
         return;
     }

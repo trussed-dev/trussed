@@ -155,9 +155,9 @@ where
                 // println!("got a reply: {:?}", &reply);
                 match reply {
                     Ok(reply) => {
-                        if Some(u8::from(&*reply)) == self.pending {
+                        if Some(u8::from(&**reply)) == self.pending {
                             self.pending = None;
-                            Poll::Ready(Ok((*reply).clone()))
+                            Poll::Ready(Ok((**reply).clone()))
                         } else {
                             // #[cfg(all(test, feature = "verbose-tests"))]
                             info!(
@@ -200,7 +200,7 @@ where
         let request = req.into();
         self.pending = Some(u8::from(&request));
         self.interchange
-            .request(RequestPool.alloc(request).unwrap())
+            .request(RequestPool.alloc(request.into()).unwrap())
             .unwrap();
         self.syscall.syscall();
         Ok(FutureResult::new(self))

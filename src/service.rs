@@ -853,7 +853,7 @@ impl<P: Platform, D: Dispatch> Service<P, D> {
                     .set_status(ui::Status::Idle);
                 if ep
                     .interchange
-                    .respond(reply_result.map(|reply| ReplyPool.alloc(reply).unwrap()))
+                    .respond(reply_result.map(|reply| ReplyPool.alloc(reply.into()).unwrap()))
                     .is_err()
                     && ep.interchange.is_canceled()
                 {
