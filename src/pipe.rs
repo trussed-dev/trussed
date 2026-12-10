@@ -3,6 +3,8 @@
 #![allow(clippy::derive_partial_eq_without_eq)]
 
 use core::{
+    mem::ManuallyDrop,
+    ops::{Deref, DerefMut},
     ptr::addr_of_mut,
     sync::atomic::{AtomicBool, Ordering::Relaxed},
 };
@@ -13,34 +15,106 @@ use trussed_core::{
     api::{Reply, Request},
     Error,
 };
-use zeroize::Zeroizing;
+use zeroize::Zeroize;
 
 use crate::backend::BackendId;
 use crate::types::{Context, CoreContext};
 
-heapless::box_pool!(RequestPool: Zeroizing<Request>);
-type RequestBox = Box<RequestPool>;
+// Keep the pool private
+mod pool {
+    use super::RequestOrReply;
+    heapless::box_pool!(InterchangePool: RequestOrReply);
+}
 
-heapless::box_pool!(ReplyPool: Zeroizing<Reply>);
-type ReplyBox = Box<ReplyPool>;
+use pool::InterchangePool;
+
+pub union RequestOrReply {
+    request: ManuallyDrop<Request>,
+    reply: ManuallyDrop<Reply>,
+}
+
+pub struct RequestBox(Box<InterchangePool>);
+impl RequestBox {
+    pub fn alloc(request: Request) -> Option<Self> {
+        InterchangePool
+            .alloc(RequestOrReply {
+                request: ManuallyDrop::new(request),
+            })
+            .map(Self)
+            .ok()
+    }
+}
+impl Deref for RequestBox {
+    type Target = Request;
+    fn deref(&self) -> &Request {
+        // SAFETY: RequestBox is only created with `request`
+        unsafe { &self.0.request }
+    }
+}
+impl DerefMut for RequestBox {
+    fn deref_mut(&mut self) -> &mut Request {
+        // SAFETY: RequestBox is only created with `request`
+        unsafe { &mut self.0.request }
+    }
+}
+
+impl Drop for RequestBox {
+    fn drop(&mut self) {
+        // SAFETY: RequestBox is only created with `request`
+        unsafe {
+            self.0.request.zeroize();
+            ManuallyDrop::drop(&mut self.0.request);
+        }
+    }
+}
+
+pub struct ReplyBox(Box<InterchangePool>);
+impl ReplyBox {
+    pub fn alloc(reply: Reply) -> Option<Self> {
+        InterchangePool
+            .alloc(RequestOrReply {
+                reply: ManuallyDrop::new(reply),
+            })
+            .map(Self)
+            .ok()
+    }
+}
+impl Deref for ReplyBox {
+    type Target = Reply;
+    fn deref(&self) -> &Reply {
+        // SAFETY: RequestBox is only created with `reply`
+        unsafe { &self.0.reply }
+    }
+}
+impl DerefMut for ReplyBox {
+    fn deref_mut(&mut self) -> &mut Reply {
+        // SAFETY: RequestBox is only created with `reply`
+        unsafe { &mut self.0.reply }
+    }
+}
+
+impl Drop for ReplyBox {
+    fn drop(&mut self) {
+        // SAFETY: RequestBox is only created with `reply`
+        unsafe {
+            self.0.reply.zeroize();
+            ManuallyDrop::drop(&mut self.0.reply);
+        }
+    }
+}
 
 /// # SAFETY
 /// Must only be called once in a program.
 #[doc(hidden)]
 pub fn initialize_boxes() {
     static ONCE: AtomicBool = AtomicBool::new(false);
-    static mut REPLY_BLOCKS: [BoxBlock<Zeroizing<Reply>>; 2] = [const { BoxBlock::new() }; 2];
-    static mut REQUEST_BLOCKS: [BoxBlock<Zeroizing<Request>>; 2] = [const { BoxBlock::new() }; 2];
+    static mut INTERCHANGE_BLOCKS: [BoxBlock<RequestOrReply>; 2] = [const { BoxBlock::new() }; 2];
     if ONCE.swap(true, Relaxed) {
         return;
     }
-    let reply_blocks = unsafe { &mut *addr_of_mut!(REPLY_BLOCKS) };
-    let request_blocks = unsafe { &mut *addr_of_mut!(REQUEST_BLOCKS) };
-    for block in reply_blocks {
-        ReplyPool.manage(block);
-    }
-    for block in request_blocks {
-        RequestPool.manage(block);
+    let interchange_blocks = unsafe { &mut *addr_of_mut!(INTERCHANGE_BLOCKS) };
+    for block in interchange_blocks {
+        InterchangePool.manage(block);
     }
 }
 

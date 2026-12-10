@@ -21,7 +21,7 @@ use crate::types::ui::{self, Status};
 use crate::types::{Context, CoreContext};
 use crate::{
     backend::{BackendId, CoreOnly, Dispatch},
-    pipe::ReplyPool,
+    pipe::ReplyBox,
 };
 
 #[cfg(feature = "attestation-client")]
@@ -853,7 +853,7 @@ impl<P: Platform, D: Dispatch> Service<P, D> {
                     .set_status(ui::Status::Idle);
                 if ep
                     .interchange
-                    .respond(reply_result.map(|reply| ReplyPool.alloc(reply.into()).unwrap()))
+                    .respond(reply_result.map(|reply| ReplyBox::alloc(reply).unwrap()))
                     .is_err()
                     && ep.interchange.is_canceled()
                 {
