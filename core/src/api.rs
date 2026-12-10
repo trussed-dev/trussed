@@ -522,196 +522,217 @@ pub mod reply {
         // e.g.: P256Raw -> SharedSecret32
         //       P256Sha256 -> SymmetricKey32
         #[cfg(feature = "crypto-client")]
-        Agree:
-            - shared_secret: KeyId
+        Agree {
+            shared_secret: KeyId,
+        }
 
         #[cfg(feature = "attestation-client")]
-        Attest:
-            - certificate: CertId
-
-        // CreateObject:
-        //     - object: ObjectHandle
-
-        // FindObjects:
-        //     - objects: Vec<ObjectHandle, config::MAX_OBJECT_HANDLES>
-        //     // can be higher than capacity of vector
-        //     - num_objects: usize
+        Attest {
+            certificate: CertId,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        DebugDumpStore:
+        DebugDumpStore {}
 
         #[cfg(feature = "crypto-client")]
-        Decrypt:
-            - plaintext: Option<Message>
+        Decrypt {
+            plaintext: Option<Message>,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Delete:
-            - success: bool
+        Delete {
+            success: bool,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Clear:
-            - success: bool
+        Clear {
+            success: bool,
+        }
 
         #[cfg(feature = "crypto-client")]
-        DeleteAllKeys:
-            - count: usize
+        DeleteAllKeys {
+            count: usize,
+        }
 
         #[cfg(feature = "crypto-client")]
-        DeriveKey:
-            - key: KeyId
+        DeriveKey {
+            key: KeyId,
+        }
 
         // DeriveKeypair:
         //     - private_key: ObjectHandle
         //     - public_key: ObjectHandle
 
         #[cfg(feature = "crypto-client")]
-        DeserializeKey:
-            - key: KeyId
+        DeserializeKey {
+            key: KeyId,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Encrypt:
-            - ciphertext: Message
-            - nonce: ShortData
-            - tag: ShortData
+        Encrypt {
+            ciphertext: Message,
+            nonce: ShortData,
+            tag: ShortData,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Exists:
-            - exists: bool
+        Exists {
+            exists: bool,
+        }
 
         #[cfg(feature = "crypto-client")]
-        GenerateKey:
-            - key: KeyId
+        GenerateKey {
+            key: KeyId,
+        }
 
         #[cfg(feature = "crypto-client")]
-        GenerateSecretKey:
-            - key: KeyId
-
-        // GenerateKeypair:
-        //     - private_key: KeyId
-        //     - public_key: KeyId
+        GenerateSecretKey {
+            key: KeyId,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Hash:
-          - hash: ShortData
+        Hash {
+            hash: ShortData,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        LocateFile:
-          - path: Option<PathBuf>
+        LocateFile {
+            path: Option<PathBuf>,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirFilesFirst:
-          - data: Option<Message>
+        ReadDirFilesFirst {
+            data: Option<Message>,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirFilesNext:
-          - data: Option<Message>
+        ReadDirFilesNext {
+            data: Option<Message>,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirFirst:
-          - entry: Option<DirEntry>
+        ReadDirFirst {
+            entry: Option<DirEntry>,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirNext:
-          - entry: Option<DirEntry>
+        ReadDirNext {
+            entry: Option<DirEntry>,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadFile:
-          - data: Message
+        ReadFile {
+            data: Message,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        Metadata:
-          - metadata: Option<crate::types::Metadata>
+        Metadata {
+            metadata: Option<crate::types::Metadata>,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        Rename:
+        Rename {}
 
         #[cfg(feature = "filesystem-client")]
-        RemoveDir:
+        RemoveDir {}
 
         #[cfg(feature = "filesystem-client")]
-        RemoveDirAll:
-          - count: usize
+        RemoveDirAll {
+            count: usize,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        RemoveFile:
-
-        // ReadCounter:
-        //     - counter: u32
+        RemoveFile {}
 
         #[cfg(feature = "crypto-client")]
-        RandomBytes:
-            - bytes: Message
+        RandomBytes {
+            bytes: Message,
+        }
 
         #[cfg(feature = "crypto-client")]
-        SerializeKey:
-            - serialized_key: SerializedKey
+        SerializeKey {
+            serialized_key: SerializedKey,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Sign:
-            - signature: Signature
+        Sign {
+            signature: Signature,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        WriteFile:
+        WriteFile {}
 
         #[cfg(feature = "crypto-client")]
-        Verify:
-            - valid: bool
+        Verify {
+            valid: bool,
+        }
 
         #[cfg(feature = "crypto-client")]
-        UnsafeInjectKey:
-            - key: KeyId
+        UnsafeInjectKey {
+            key: KeyId,
+        }
 
         #[cfg(feature = "crypto-client")]
-        UnsafeInjectSharedKey:
-            - key: KeyId
+        UnsafeInjectSharedKey {
+            key: KeyId,
+        }
 
         #[cfg(feature = "crypto-client")]
-        UnwrapKey:
-            - key: Option<KeyId>
+        UnwrapKey {
+            key: Option<KeyId>,
+        }
 
         #[cfg(feature = "crypto-client")]
-        WrapKey:
-            - wrapped_key: Message
+        WrapKey {
+            wrapped_key: Message,
+        }
 
         // UI
         #[cfg(feature = "ui-client")]
-        RequestUserConsent:
-            - result: consent::Result
+        RequestUserConsent {
+            result: consent::Result,
+        }
 
         #[cfg(feature = "management-client")]
-        Reboot:
+        Reboot {}
 
         #[cfg(feature = "management-client")]
-        Uptime:
-          - uptime: Duration
+        Uptime {
+            uptime: Duration,
+        }
 
         #[cfg(feature = "ui-client")]
-        Wink:
+        Wink {}
 
         #[cfg(feature = "ui-client")]
-        SetCustomStatus:
+        SetCustomStatus {}
 
         #[cfg(feature = "counter-client")]
-        CreateCounter:
-          - id: CounterId
+        CreateCounter {
+            id: CounterId,
+        }
 
         #[cfg(feature = "counter-client")]
-        IncrementCounter:
-          - counter: u128
+        IncrementCounter {
+            counter: u128,
+        }
 
         #[cfg(feature = "certificate-client")]
-        DeleteCertificate:
+        DeleteCertificate {}
 
         #[cfg(feature = "certificate-client")]
-        ReadCertificate:
-          - der: Message
+        ReadCertificate {
+            der: Message,
+        }
 
         #[cfg(feature = "certificate-client")]
-        WriteCertificate:
-          - id: CertId
+        WriteCertificate {
+            id: CertId,
+        }
 
         #[cfg(feature = "serde-extensions")]
-        SerdeExtension:
-          - reply: Bytes<{ crate::config::SERDE_EXTENSION_REPLY_LENGTH }>
+        SerdeExtension {
+            reply: Bytes<{ crate::config::SERDE_EXTENSION_REPLY_LENGTH }>,
+        }
     }
 }

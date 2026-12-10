@@ -107,8 +107,9 @@ macro_rules! impl_request {
 macro_rules! impl_reply {
     ($(
         $(#[$attr:meta])?
-        $reply:ident:
-            $(- $name:tt: $type:ty)*
+        $reply:ident {
+            $($name:tt: $type:ty,)*
+        }
     )*)
         => {$(
 
