@@ -205,18 +205,20 @@ pub mod request {
 
     impl_request! {
         #[cfg(feature = "crypto-client")]
-        Agree:
-            - mechanism: Mechanism
-            - private_key: KeyId
-            - public_key: KeyId
-            - attributes: StorageAttributes
+        Agree {
+            mechanism: Mechanism,
+            private_key: KeyId,
+            public_key: KeyId,
+            attributes: StorageAttributes,
+        }
 
         #[cfg(feature = "attestation-client")]
-        Attest:
+        Attest {
             // only Ed255 + P256
-            - signing_mechanism: Mechanism
+            signing_mechanism: Mechanism,
             // only Ed255 + P256
-            - private_key: KeyId
+            private_key: KeyId,
+        }
 
         // // examples:
         // // - store public keys from external source
@@ -225,269 +227,286 @@ pub mod request {
         //     - attributes: Attributes
 
         #[cfg(feature = "filesystem-client")]
-        DebugDumpStore:
+        DebugDumpStore {}
 
         #[cfg(feature = "crypto-client")]
-        Decrypt:
-          - mechanism: Mechanism
-          - key: KeyId
-          - message: Message
-          - associated_data: Message
-          - nonce: ShortData
-          - tag: ShortData
+        Decrypt {
+            mechanism: Mechanism,
+            key: KeyId,
+            message: Message,
+            associated_data: Message,
+            nonce: ShortData,
+            tag: ShortData,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Delete:
-          - key: KeyId
+        Delete {
+            key: KeyId,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Clear:
-          - key: KeyId
+        Clear {
+            key: KeyId,
+        }
 
         #[cfg(feature = "crypto-client")]
-        DeleteAllKeys:
-          - location: Location
-
-        // DeleteBlob:
-        //   - prefix: Option<Letters>
-        //   - name: ShortData
+        DeleteAllKeys {
+            location: Location,
+        }
 
         // examples:
         // - public key from private key
         // - Diffie-Hellman
         // - hierarchical deterministic wallet stuff
         #[cfg(feature = "crypto-client")]
-        DeriveKey:
-            - mechanism: Mechanism
-            - base_key: KeyId
-            // - auxiliary_key: Option<ObjectHandle>
-            - additional_data: Option<MediumData>
-            // - attributes: KeyAttributes
-            - attributes: StorageAttributes
-
-        // DeriveKeypair:
-        //     - mechanism: Mechanism
-        //     - base_key: ObjectHandle
-        //     // - additional_data: Message
-        //     // - attributes: KeyAttributes
+        DeriveKey {
+              mechanism: Mechanism,
+              base_key: KeyId,
+              // auxiliary_key: Option<ObjectHandle>,
+              additional_data: Option<MediumData>,
+              // attributes: KeyAttributes,
+              attributes: StorageAttributes,
+        }
 
         #[cfg(feature = "crypto-client")]
-        DeserializeKey:
-          - mechanism: Mechanism
-          - serialized_key: SerializedKey
-          - format: KeySerialization
-          - attributes: StorageAttributes
+        DeserializeKey {
+          mechanism: Mechanism,
+          serialized_key: SerializedKey,
+          format: KeySerialization,
+          attributes: StorageAttributes,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Encrypt:
-          - mechanism: Mechanism
-          - key: KeyId
-          - message: Message
-          - associated_data: ShortData
-          - nonce: Option<ShortData>
+        Encrypt {
+            mechanism: Mechanism,
+            key: KeyId,
+            message: Message,
+            associated_data: ShortData,
+            nonce: Option<ShortData>,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Exists:
-          - mechanism: Mechanism
-          - key: KeyId
+        Exists {
+           mechanism: Mechanism,
+           key: KeyId,
+        }
 
         // FindObjects:
         //     // - attributes: Attributes
 
         #[cfg(feature = "crypto-client")]
-        GenerateKey:
-            - mechanism: Mechanism        // -> implies key type
-            // - attributes: KeyAttributes
-            - attributes: StorageAttributes
+        GenerateKey {
+            // -> implies key type
+            mechanism: Mechanism,
+            // attributes: KeyAttributes,
+            attributes: StorageAttributes,
+        }
 
         #[cfg(feature = "crypto-client")]
-        GenerateSecretKey:
-            - size: usize        // -> implies key type
-            // - attributes: KeyAttributes
-            - attributes: StorageAttributes
-
-        // use GenerateKey + DeriveKey(public-from-private) instead
-        // GenerateKeypair:
-        //     - mechanism: Mechanism
-        //     - attributes: KeyAttributes
-        //     // private_key_template: PrivateKeyTemplate
-        //     // public_key_template: PublicKeyTemplate
-
-        // GetAttributes:
-        //     - object: ObjectHandle
-        //     - attributes: Attributes
+        GenerateSecretKey {
+              // -> implies key type
+              size: usize,
+              // attributes: KeyAttributes
+              attributes: StorageAttributes,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Hash:
-          - mechanism: Mechanism
-          - message: Message
+        Hash {
+            mechanism: Mechanism,
+            message: Message,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        LocateFile:
-          - location: Location
-          - dir: Option<PathBuf>
-          - filename: PathBuf
+        LocateFile {
+            location: Location,
+            dir: Option<PathBuf>,
+            filename: PathBuf,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirFilesFirst:
-          - location: Location
-          - dir: PathBuf
-          - user_attribute: Option<UserAttribute>
+        ReadDirFilesFirst {
+            location: Location,
+            dir: PathBuf,
+            user_attribute: Option<UserAttribute>,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirFilesNext:
+        ReadDirFilesNext {}
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirFirst:
-          - location: Location
-          - dir: PathBuf
-          - not_before: NotBefore
+        ReadDirFirst {
+            location: Location,
+            dir: PathBuf,
+            not_before: NotBefore,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        ReadDirNext:
+        ReadDirNext {}
 
         #[cfg(feature = "filesystem-client")]
-        ReadFile:
-          - location: Location
-          - path: PathBuf
+        ReadFile {
+            location: Location,
+            path: PathBuf,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        Metadata:
-          - location: Location
-          - path: PathBuf
+        Metadata {
+            location: Location,
+            path: PathBuf,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        Rename:
-          - location: Location
-          - from: PathBuf
-          - to: PathBuf
+        Rename {
+            location: Location,
+            from: PathBuf,
+            to: PathBuf,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        RemoveFile:
-          - location: Location
-          - path: PathBuf
+        RemoveFile {
+            location: Location,
+            path: PathBuf,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        RemoveDir:
-          - location: Location
-          - path: PathBuf
+        RemoveDir {
+          location: Location,
+          path: PathBuf,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        RemoveDirAll:
-          - location: Location
-          - path: PathBuf
-
-        // use GetAttribute(value) on counter instead
-        // ReadCounter:
-        //     - counter: ObjectHandle
+        RemoveDirAll {
+            location: Location,
+            path: PathBuf,
+        }
 
         #[cfg(feature = "crypto-client")]
-        RandomBytes:
-          - count: usize
+        RandomBytes {
+            count: usize,
+        }
 
         #[cfg(feature = "crypto-client")]
-        SerializeKey:
-          - mechanism: Mechanism
-          - key: KeyId
-          - format: KeySerialization
+        SerializeKey {
+            mechanism: Mechanism,
+            key: KeyId,
+            format: KeySerialization,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Sign:
-          - mechanism: Mechanism
-          - key: KeyId
-          - message: Message
-          - format: SignatureSerialization
+        Sign {
+            mechanism: Mechanism,
+            key: KeyId,
+            message: Message,
+            format: SignatureSerialization,
+        }
 
         #[cfg(feature = "filesystem-client")]
-        WriteFile:
-          - location: Location
-          - path: PathBuf
-          - data: Message
-          - user_attribute: Option<UserAttribute>
+        WriteFile {
+            location: Location,
+            path: PathBuf,
+            data: Message,
+            user_attribute: Option<UserAttribute>,
+        }
 
         #[cfg(feature = "crypto-client")]
-        UnsafeInjectKey:
-          - mechanism: Mechanism        // -> implies key type
-          - raw_key: SerializedKey
-          - attributes: StorageAttributes
-          - format: KeySerialization
+        UnsafeInjectKey {
+            // -> implies key type
+            mechanism: Mechanism,
+            raw_key: SerializedKey,
+            attributes: StorageAttributes,
+            format: KeySerialization,
+        }
 
         #[cfg(feature = "crypto-client")]
-        UnsafeInjectSharedKey:
-          - location: Location
-          - raw_key: ShortData
+        UnsafeInjectSharedKey {
+            location: Location,
+            raw_key: ShortData,
+        }
 
         #[cfg(feature = "crypto-client")]
-        UnwrapKey:
-          - mechanism: Mechanism
-          - wrapping_key: KeyId
-          - wrapped_key: Message
-          - associated_data: Message
-          - nonce: ShortData
-          - attributes: StorageAttributes
+        UnwrapKey {
+            mechanism: Mechanism,
+            wrapping_key: KeyId,
+            wrapped_key: Message,
+            associated_data: Message,
+            nonce: ShortData,
+            attributes: StorageAttributes,
+        }
 
         #[cfg(feature = "crypto-client")]
-        Verify:
-          - mechanism: Mechanism
-          - key: KeyId
-          - message: Message
-          - signature: Signature
-          - format: SignatureSerialization
+        Verify {
+            mechanism: Mechanism,
+            key: KeyId,
+            message: Message,
+            signature: Signature,
+            format: SignatureSerialization,
+        }
 
         // this should always be an AEAD algorithm
         #[cfg(feature = "crypto-client")]
-        WrapKey:
-          - mechanism: Mechanism
-          - wrapping_key: KeyId
-          - key: KeyId
-          - associated_data: ShortData
-          - nonce: Option<ShortData>
+        WrapKey {
+            mechanism: Mechanism,
+            wrapping_key: KeyId,
+            key: KeyId,
+            associated_data: ShortData,
+            nonce: Option<ShortData>,
+        }
 
         #[cfg(feature = "ui-client")]
-        RequestUserConsent:
-          - level: consent::Level
-          - timeout_milliseconds: u32
+        RequestUserConsent {
+            level: consent::Level,
+            timeout_milliseconds: u32,
+        }
 
         #[cfg(feature = "management-client")]
-        Reboot:
-          - to: reboot::To
+        Reboot {
+            to: reboot::To,
+        }
 
         #[cfg(feature = "management-client")]
-        Uptime:
+        Uptime {}
 
         #[cfg(feature = "ui-client")]
-        Wink:
-          - duration: Duration
+        Wink {
+            duration: Duration,
+        }
 
         #[cfg(feature = "ui-client")]
-        SetCustomStatus:
-          - status: u8
+        SetCustomStatus {
+            status: u8,
+        }
 
         #[cfg(feature = "counter-client")]
-        CreateCounter:
-          - location: Location
+        CreateCounter {
+            location: Location,
+        }
 
         #[cfg(feature = "counter-client")]
-        IncrementCounter:
-          - id: CounterId
+        IncrementCounter {
+            id: CounterId,
+        }
 
         #[cfg(feature = "certificate-client")]
-        DeleteCertificate:
-          - id: CertId
+        DeleteCertificate {
+            id: CertId,
+        }
 
         #[cfg(feature = "certificate-client")]
-        ReadCertificate:
-          - id: CertId
+        ReadCertificate {
+            id: CertId,
+        }
 
         #[cfg(feature = "certificate-client")]
-        WriteCertificate:
-          - location: Location
-          - der: Message
+        WriteCertificate {
+            location: Location,
+            der: Message,
+        }
 
         #[cfg(feature = "serde-extensions")]
-        SerdeExtension:
-          - id: u8
-          - request: Bytes<{ crate::config::SERDE_EXTENSION_REQUEST_LENGTH }>
+        SerdeExtension {
+            id: u8,
+            request: Bytes<{ crate::config::SERDE_EXTENSION_REQUEST_LENGTH }>,
+        }
     }
 }
 

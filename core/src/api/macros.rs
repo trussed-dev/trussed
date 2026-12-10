@@ -65,8 +65,9 @@ macro_rules! generate_enums {
 macro_rules! impl_request {
     ($(
         $(#[$attr:meta])?
-        $request:ident:
-            $(- $name:tt: $type:path)*
+        $request:ident {
+            $($name:tt: $type:path,)*
+        }
     )*)
         => {$(
     $(#[$attr])?
