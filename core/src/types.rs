@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 pub use heapless_bytes::Bytes;
 pub use littlefs2_core::{DirEntry, Metadata, PathBuf};
+use zeroize::Zeroize;
 
 #[cfg(feature = "crypto-client")]
 use crate::api::{reply, request};
@@ -14,7 +15,7 @@ use crate::config::{
 };
 
 pub mod consent {
-    #[derive(Copy, Clone, Eq, PartialEq, Debug)]
+    #[derive(Copy, Clone, Eq, PartialEq, Debug, zeroize::Zeroize)]
     pub enum Level {
         /// There is no user present
         None,
@@ -26,7 +27,7 @@ pub mod consent {
         Strong,
     }
 
-    #[derive(Copy, Clone, Eq, PartialEq, Debug)]
+    #[derive(Copy, Clone, Eq, PartialEq, Debug, zeroize::Zeroize)]
     #[non_exhaustive]
     pub enum Error {
         FailedToInterrupt,
@@ -39,7 +40,7 @@ pub mod consent {
 }
 
 pub mod reboot {
-    #[derive(Copy, Clone, Eq, PartialEq, Debug)]
+    #[derive(Copy, Clone, Eq, PartialEq, Debug, zeroize::Zeroize)]
     pub enum To {
         Application,
         ApplicationUpdate,
@@ -66,7 +67,7 @@ pub type SpecialId = u8;
 /// generates a big-endian hex representation with leading zero bytes trimmed.
 ///
 /// Open question: Should `PublicKey` and `SecretKey` be distinguished?
-#[derive(Copy, Clone, Eq, PartialEq, PartialOrd)]
+#[derive(Copy, Clone, Eq, PartialEq, PartialOrd, Zeroize)]
 pub struct Id(u128);
 
 impl Id {
@@ -262,7 +263,7 @@ pub trait ObjectId: Deref<Target = Id> {}
 macro_rules! impl_id {
     ($Name:ident) => {
         #[derive(
-            Copy, Clone, Debug, serde::Deserialize, PartialEq, PartialOrd, serde::Serialize,
+            Copy, Clone, Debug, serde::Deserialize, PartialEq, PartialOrd, serde::Serialize, Zeroize
         )]
         #[serde(transparent)]
         pub struct $Name(pub(crate) Id);
@@ -323,14 +324,14 @@ impl KeyId {
     }
 }
 
-#[derive(Copy, Clone, Eq, PartialEq, Debug, Serialize, Deserialize)]
+#[derive(Copy, Clone, Eq, PartialEq, Debug, Serialize, Deserialize, Zeroize)]
 pub enum Location {
     Volatile,
     Internal,
     External,
 }
 
-#[derive(Clone, Eq, PartialEq, Debug)]
+#[derive(Clone, Eq, PartialEq, Debug, Zeroize)]
 #[non_exhaustive]
 pub struct StorageAttributes {
     // each object must have a unique ID
@@ -388,7 +389,7 @@ impl Default for StorageAttributes {
     }
 }
 
-#[derive(Clone, Eq, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Eq, PartialEq, Debug, serde::Serialize, serde::Deserialize, Zeroize)]
 pub enum NotBefore {
     /// Start iteration at the beginning of the directory
     None,
@@ -511,7 +512,7 @@ macro_rules! generate_mechanism {
 }
 
 generate_mechanism! {
-    #[derive(Copy, Clone, Eq, PartialEq, Debug, Serialize, Deserialize)]
+    #[derive(Copy, Clone, Eq, PartialEq, Debug, Serialize, Deserialize, Zeroize)]
     #[non_exhaustive]
     pub enum Mechanism {
         #[cfg(feature = "aes256-cbc")]
@@ -601,7 +602,7 @@ generate_mechanism! {
     }
 }
 
-#[derive(Copy, Clone, Eq, PartialEq, Debug)]
+#[derive(Copy, Clone, Eq, PartialEq, Debug, Zeroize)]
 #[non_exhaustive]
 pub enum KeySerialization {
     // Asn1Der,
@@ -618,7 +619,7 @@ pub enum KeySerialization {
     Pkcs8Der,
 }
 
-#[derive(Copy, Clone, Eq, PartialEq, Debug)]
+#[derive(Copy, Clone, Eq, PartialEq, Debug, Zeroize)]
 #[non_exhaustive]
 pub enum SignatureSerialization {
     Asn1Der,

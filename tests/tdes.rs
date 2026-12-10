@@ -9,6 +9,7 @@ use trussed_core::{
 
 #[test]
 fn tdes() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let key = syscall!(client.unsafe_inject_shared_key(&[48; 24], Volatile)).key;
         let ciphertext =

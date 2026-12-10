@@ -61,6 +61,7 @@ fn run<F: FnOnce(&mut Client<'_>)>(backends: &'static [BackendId<Backend>], f: F
 
 #[test]
 fn override_syscall() {
+    trussed::pipe::initialize_boxes();
     let path = PathBuf::from(path!("test"));
     run(&[], |client| {
         assert!(try_syscall!(client.read_file(Location::Internal, path.clone())).is_err());

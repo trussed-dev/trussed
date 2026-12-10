@@ -11,6 +11,7 @@ use trussed_core::{
 
 #[test]
 fn aes256cbc() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let secret = syscall!(client.unsafe_inject_shared_key(&[], Volatile)).key;
         let key =

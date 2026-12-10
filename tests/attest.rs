@@ -10,6 +10,7 @@
 
 // #[test]
 // fn ed255_attest() {
+//    trussed::pipe::initialize_boxes();
 //     client::get(|client| {
 //         // let _private_key = syscall!(client.generate_ed255_private_key(Internal)).key;
 //         // let attn_cert_id = syscall!(client.attest(Mechanism::Ed255, private_key)).certificate;
@@ -20,6 +21,7 @@
 
 // #[test]
 // fn p256_attest() {
+//    trussed::pipe::initialize_boxes();
 //     client::get(|client| {
 //         // let _private_key = syscall!(client.generate_p256_private_key(Internal)).key;
 //         // let attn_cert_id = syscall!(client.attest(Mechanism::P256, private_key)).certificate;

@@ -49,6 +49,7 @@ fn assert_encrypt_mechanims_reject(key: KeyId, client: &mut impl CryptoClient) {
 #[test]
 #[serial]
 fn p256() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let sk1 = syscall!(client.generate_p256_private_key(Internal)).key;
         let pk1 = syscall!(client.derive_p256_public_key(sk1, Volatile)).key;
@@ -63,6 +64,7 @@ fn p256() {
 #[test]
 #[serial]
 fn x255() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let sk1 = syscall!(client.generate_x255_secret_key(Internal)).key;
         let pk1 = syscall!(client.derive_x255_public_key(sk1, Volatile)).key;

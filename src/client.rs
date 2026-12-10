@@ -82,9 +82,9 @@ use trussed_core::{
     ClientError, ClientResult, Error, FutureResult, InterruptFlag, PollClient, Result,
 };
 
-use crate::backend::CoreOnly;
 use crate::pipe::TrussedRequester;
 use crate::platform::Syscall;
+use crate::{backend::CoreOnly, pipe::RequestBox};
 
 #[cfg(feature = "crypto-client")]
 mod mechanisms;
@@ -155,14 +155,14 @@ where
                 // println!("got a reply: {:?}", &reply);
                 match reply {
                     Ok(reply) => {
-                        if Some(u8::from(&reply)) == self.pending {
+                        if Some(u8::from(&*reply)) == self.pending {
                             self.pending = None;
-                            Poll::Ready(Ok(reply))
+                            Poll::Ready(Ok((*reply).clone()))
                         } else {
                             // #[cfg(all(test, feature = "verbose-tests"))]
                             info!(
                                 "got: {:?}, expected: {:?}",
-                                Some(u8::from(&reply)),
+                                Some(u8::from(&*reply)),
                                 self.pending
                             );
                             Poll::Ready(Err(Error::InternalError))
@@ -199,7 +199,9 @@ where
         // in particular, can unwrap
         let request = req.into();
         self.pending = Some(u8::from(&request));
-        self.interchange.request(request).unwrap();
+        self.interchange
+            .request(RequestBox::alloc(request).unwrap())
+            .unwrap();
         self.syscall.syscall();
         Ok(FutureResult::new(self))
     }
