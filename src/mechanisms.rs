@@ -104,3 +104,32 @@ mod trng;
 pub struct X255;
 #[cfg(feature = "x255")]
 mod x255;
+
+#[cfg(any(feature = "p384", feature = "p521"))]
+mod rng {
+    use core::convert::Infallible;
+
+    use rand_core::{CryptoRng, RngCore};
+    use rand_core_v0_10::{TryCryptoRng, TryRng};
+
+    pub struct RngWrapper<R>(pub R);
+
+    impl<R: RngCore> TryRng for RngWrapper<R> {
+        type Error = Infallible;
+
+        fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+            Ok(self.0.next_u32())
+        }
+
+        fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+            Ok(self.0.next_u64())
+        }
+
+        fn try_fill_bytes(&mut self, dst: &mut [u8]) -> Result<(), Self::Error> {
+            self.0.fill_bytes(dst);
+            Ok(())
+        }
+    }
+
+    impl<R: RngCore + CryptoRng> TryCryptoRng for RngWrapper<R> {}
+}

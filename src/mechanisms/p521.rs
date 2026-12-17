@@ -4,7 +4,7 @@ use p521::{
         signature::{hazmat::RandomizedPrehashSigner, RandomizedSigner, Verifier},
         SigningKey, VerifyingKey,
     },
-    elliptic_curve::sec1::ToEncodedPoint,
+    elliptic_curve::{common::Generate, sec1::ToSec1Point},
     SecretKey,
 };
 use trussed_core::{
@@ -13,7 +13,7 @@ use trussed_core::{
     Error,
 };
 
-use super::{P521Prehashed, P521};
+use super::{rng::RngWrapper, P521Prehashed, P521};
 use crate::{key, service::MechanismImpl, store::Keystore};
 
 const SCALAR_SIZE: usize = 66;
@@ -28,8 +28,8 @@ fn load_secret_key(keystore: &mut impl Keystore, key_id: &KeyId) -> Result<p521:
         .try_into()
         .map_err(|_| Error::InternalError)?;
 
-    let secret_key = p521::SecretKey::from_bytes(secret_scalar.as_slice().into())
-        .map_err(|_| Error::InternalError)?;
+    let secret_key =
+        p521::SecretKey::from_bytes((&secret_scalar).into()).map_err(|_| Error::InternalError)?;
     Ok(secret_key)
 }
 
@@ -43,7 +43,7 @@ fn load_public_key(keystore: &mut impl Keystore, key_id: &KeyId) -> Result<p521:
 }
 
 fn to_sec1_bytes(public_key: &p521::PublicKey) -> Bytes<{ SCALAR_SIZE * 2 + 1 }> {
-    let encoded_point: p521::EncodedPoint = public_key.into();
+    let encoded_point: p521::Sec1Point = public_key.into();
     Bytes::try_from(encoded_point.as_bytes()).unwrap()
 }
 
@@ -58,9 +58,7 @@ impl MechanismImpl for P521 {
         let shared_secret: [u8; SCALAR_SIZE] =
             (*diffie_hellman(secret_key.to_nonzero_scalar(), public_key.as_affine())
                 .raw_secret_bytes())
-            .as_slice()
-            .try_into()
-            .expect("Older generic_array does not impl .into() for [T; 66]");
+            .into();
         let flags = if request.attributes.serializable {
             key::Flags::SERIALIZABLE
         } else {
@@ -156,7 +154,7 @@ impl MechanismImpl for P521 {
         let serialized_key = match request.format {
             KeySerialization::Raw => {
                 let mut serialized_key = SerializedKey::new();
-                let affine_point = public_key.as_affine().to_encoded_point(false);
+                let affine_point = public_key.as_affine().to_sec1_point(false);
                 serialized_key
                     .extend_from_slice(affine_point.x().ok_or(Error::InternalError)?)
                     .map_err(|_| Error::InternalError)?;
@@ -198,10 +196,9 @@ impl MechanismImpl for P521 {
         let key_id = request.key;
 
         let secret_key = load_secret_key(keystore, &key_id)?;
-        // Why is this intermediate step necessary?
-        let signing_key = SigningKey::from(ecdsa::SigningKey::from(secret_key));
+        let signing_key = SigningKey::from(secret_key);
         let signature: p521::ecdsa::Signature =
-            signing_key.sign_with_rng(keystore.rng(), &request.message);
+            signing_key.sign_with_rng(&mut RngWrapper(keystore.rng()), &request.message);
 
         // debug_now!("making signature");
         let serialized_signature = match request.format {
@@ -230,8 +227,12 @@ impl MechanismImpl for P521 {
             return Err(Error::InvalidSerializationFormat);
         }
 
-        let sk = p521::SecretKey::from_bytes((&*request.raw_key).into())
+        let sk = request
+            .raw_key
+            .as_slice()
+            .try_into()
             .map_err(|_| Error::InvalidSerializedKey)?;
+        let sk = p521::SecretKey::from_bytes(sk).map_err(|_| Error::InvalidSerializedKey)?;
 
         let info = key::Info {
             flags: key::Flags::SENSITIVE,
@@ -257,7 +258,7 @@ impl MechanismImpl for P521 {
         let key_id = request.key;
 
         let public_key = load_public_key(keystore, &key_id)?;
-        let verifying_key = VerifyingKey::from(ecdsa::VerifyingKey::from(public_key));
+        let verifying_key = VerifyingKey::from(public_key);
 
         if let SignatureSerialization::Raw = request.format {
         } else {
@@ -265,9 +266,7 @@ impl MechanismImpl for P521 {
             return Err(Error::InvalidSerializationFormat);
         }
 
-        let signature_bytes = (&*request.signature).into();
-
-        let signature = p521::ecdsa::Signature::from_bytes(signature_bytes)
+        let signature = p521::ecdsa::Signature::from_slice(&request.signature)
             .map_err(|_| Error::InvalidSerializedRequest)?;
 
         let valid = verifying_key.verify(&request.message, &signature).is_ok();
@@ -279,7 +278,7 @@ impl MechanismImpl for P521 {
         keystore: &mut impl Keystore,
         request: &request::GenerateKey,
     ) -> Result<reply::GenerateKey, Error> {
-        let private_key = SecretKey::random(keystore.rng());
+        let private_key = SecretKey::generate_from_rng(&mut RngWrapper(keystore.rng()));
         // store keys
         let key_id = keystore.store_key(
             request.attributes.persistence,
@@ -303,9 +302,9 @@ impl MechanismImpl for P521Prehashed {
         let key_id = request.key;
 
         let secret_key = load_secret_key(keystore, &key_id)?;
-        let signing_key = SigningKey::from(ecdsa::SigningKey::from(secret_key));
+        let signing_key = SigningKey::from(secret_key);
         let signature: p521::ecdsa::Signature = signing_key
-            .sign_prehash_with_rng(keystore.rng(), &request.message)
+            .sign_prehash_with_rng(&mut RngWrapper(keystore.rng()), &request.message)
             .map_err(|_| Error::InvalidSerializedRequest)?;
 
         // debug_now!("making signature");

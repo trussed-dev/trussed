@@ -4,7 +4,7 @@ use p384::{
         signature::{hazmat::RandomizedPrehashSigner, RandomizedSigner, Verifier},
         SigningKey, VerifyingKey,
     },
-    elliptic_curve::sec1::ToEncodedPoint,
+    elliptic_curve::{common::Generate, sec1::ToSec1Point},
     SecretKey,
 };
 use trussed_core::{
@@ -13,7 +13,7 @@ use trussed_core::{
     Error,
 };
 
-use super::{P384Prehashed, P384};
+use super::{rng::RngWrapper, P384Prehashed, P384};
 use crate::{key, service::MechanismImpl, store::Keystore};
 
 const SCALAR_SIZE: usize = 48;
@@ -43,8 +43,10 @@ fn load_public_key(keystore: &mut impl Keystore, key_id: &KeyId) -> Result<p384:
 }
 
 fn to_sec1_bytes(public_key: &p384::PublicKey) -> Bytes<{ SCALAR_SIZE * 2 + 1 }> {
-    let encoded_point: p384::EncodedPoint = public_key.into();
-    Bytes::try_from(encoded_point.as_bytes()).unwrap()
+    p384::Sec1Point::from(public_key)
+        .as_bytes()
+        .try_into()
+        .unwrap()
 }
 
 impl MechanismImpl for P384 {
@@ -154,7 +156,7 @@ impl MechanismImpl for P384 {
         let serialized_key = match request.format {
             KeySerialization::Raw => {
                 let mut serialized_key = SerializedKey::new();
-                let affine_point = public_key.as_affine().to_encoded_point(false);
+                let affine_point = public_key.as_affine().to_sec1_point(false);
                 serialized_key
                     .extend_from_slice(affine_point.x().ok_or(Error::InternalError)?)
                     .map_err(|_| Error::InternalError)?;
@@ -198,7 +200,7 @@ impl MechanismImpl for P384 {
         let secret_key = load_secret_key(keystore, &key_id)?;
         let signing_key = SigningKey::from(secret_key);
         let signature: p384::ecdsa::Signature =
-            signing_key.sign_with_rng(keystore.rng(), &request.message);
+            signing_key.sign_with_rng(&mut RngWrapper(keystore.rng()), &request.message);
 
         // debug_now!("making signature");
         let serialized_signature = match request.format {
@@ -227,8 +229,12 @@ impl MechanismImpl for P384 {
             return Err(Error::InvalidSerializationFormat);
         }
 
-        let sk = p384::SecretKey::from_bytes((&*request.raw_key).into())
+        let sk = request
+            .raw_key
+            .as_slice()
+            .try_into()
             .map_err(|_| Error::InvalidSerializedKey)?;
+        let sk = p384::SecretKey::from_bytes(sk).map_err(|_| Error::InvalidSerializedKey)?;
 
         let info = key::Info {
             flags: key::Flags::SENSITIVE,
@@ -262,9 +268,7 @@ impl MechanismImpl for P384 {
             return Err(Error::InvalidSerializationFormat);
         }
 
-        let signature_bytes = (&*request.signature).into();
-
-        let signature = p384::ecdsa::Signature::from_bytes(signature_bytes)
+        let signature = p384::ecdsa::Signature::from_slice(&request.signature)
             .map_err(|_| Error::InvalidSerializedRequest)?;
 
         let valid = verifying_key.verify(&request.message, &signature).is_ok();
@@ -276,7 +280,7 @@ impl MechanismImpl for P384 {
         keystore: &mut impl Keystore,
         request: &request::GenerateKey,
     ) -> Result<reply::GenerateKey, Error> {
-        let private_key = SecretKey::random(keystore.rng());
+        let private_key = SecretKey::generate_from_rng(&mut RngWrapper(keystore.rng()));
         // store keys
         let key_id = keystore.store_key(
             request.attributes.persistence,
@@ -302,7 +306,7 @@ impl MechanismImpl for P384Prehashed {
         let secret_key = load_secret_key(keystore, &key_id)?;
         let signing_key = SigningKey::from(secret_key);
         let signature: p384::ecdsa::Signature = signing_key
-            .sign_prehash_with_rng(keystore.rng(), &request.message)
+            .sign_prehash_with_rng(&mut RngWrapper(keystore.rng()), &request.message)
             .map_err(|_| Error::InvalidSerializedRequest)?;
 
         // debug_now!("making signature");
