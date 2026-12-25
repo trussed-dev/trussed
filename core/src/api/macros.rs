@@ -1,7 +1,7 @@
 macro_rules! generate_enums {
     ($($(#[$attr:meta])? $which:ident: $index:literal)*) => {
 
-    #[derive(Clone, Eq, PartialEq, Debug)]
+    #[derive(Clone, Eq, PartialEq, Debug, zeroize::Zeroize)]
     #[allow(clippy::large_enum_variant)]
     #[non_exhaustive]
     pub enum Request {
@@ -12,7 +12,7 @@ macro_rules! generate_enums {
         )*
     }
 
-    #[derive(Clone, Eq, PartialEq, Debug)]
+    #[derive(Clone, Eq, PartialEq, Debug, zeroize::Zeroize)]
     #[allow(clippy::large_enum_variant)]
     #[non_exhaustive]
     pub enum Reply {
@@ -65,14 +65,19 @@ macro_rules! generate_enums {
 macro_rules! impl_request {
     ($(
         $(#[$attr:meta])?
-        $request:ident:
-            $(- $name:tt: $type:path)*
+        $request:ident {
+            $(
+                $(#[$element_attr:meta])?
+                $name:ident: $type:path,
+            )*
+        }
     )*)
         => {$(
     $(#[$attr])?
-    #[derive(Clone, Eq, PartialEq, Debug)]
+    #[derive(Clone, Eq, PartialEq, Debug, zeroize::Zeroize)]
     pub struct $request {
         $(
+            $(#[$element_attr])?
             pub $name: $type,
         )*
     }
@@ -106,15 +111,20 @@ macro_rules! impl_request {
 macro_rules! impl_reply {
     ($(
         $(#[$attr:meta])?
-        $reply:ident:
-            $(- $name:tt: $type:ty)*
+        $reply:ident {
+            $(
+                $(#[$element_attr:meta])?
+                $name:ident: $type:ty,
+            )*
+        }
     )*)
         => {$(
 
     $(#[$attr])?
-    #[derive(Clone, Eq, PartialEq, Debug)]
+    #[derive(Clone, Eq, PartialEq, Debug, zeroize::Zeroize)]
     pub struct $reply {
         $(
+            $(#[$element_attr])?
             pub $name: $type,
         )*
     }

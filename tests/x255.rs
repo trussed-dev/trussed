@@ -9,6 +9,7 @@ use trussed_core::{
 
 #[test]
 fn x255_agree() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let sk1 = syscall!(client.generate_x255_secret_key(Internal)).key;
         let pk1 = syscall!(client.derive_x255_public_key(sk1, Volatile)).key;
@@ -42,6 +43,7 @@ fn x255_agree() {
 
 #[test]
 fn x255_non_canonical() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let _pk1 = syscall!(client.deserialize_key(
             Mechanism::X255,

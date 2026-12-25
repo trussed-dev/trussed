@@ -9,6 +9,7 @@ use trussed_core::{
 
 #[test]
 fn p256_agree() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let sk1 = syscall!(client.generate_p256_private_key(Internal)).key;
         let pk1 = syscall!(client.derive_p256_public_key(sk1, Volatile)).key;

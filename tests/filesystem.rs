@@ -11,6 +11,7 @@ mod client;
 
 #[test]
 fn escape_namespace_parent() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let key = syscall!(client.generate_key(Mechanism::P256, StorageAttributes::new())).key;
 
@@ -45,6 +46,7 @@ fn escape_namespace_parent() {
 
 #[test]
 fn escape_namespace_root() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let key = syscall!(client.generate_key(Mechanism::P256, StorageAttributes::new())).key;
         let mut path = PathBuf::from(path!("/test"));
@@ -56,6 +58,7 @@ fn escape_namespace_root() {
 
 #[test]
 fn escape_namespace_root_only() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         let key = syscall!(client.generate_key(Mechanism::P256, StorageAttributes::new())).key;
         let mut path = PathBuf::from(path!("/"));
@@ -294,18 +297,21 @@ fn iterating_files_and_dirs(location: Location) {
 
 #[test]
 fn iterating_internal() {
+    trussed::pipe::initialize_boxes();
     iterating(Location::Internal);
     iterating_first(Location::Internal);
     iterating_files_and_dirs(Location::Internal);
 }
 #[test]
 fn iterating_external() {
+    trussed::pipe::initialize_boxes();
     iterating(Location::External);
     iterating_first(Location::External);
     iterating_files_and_dirs(Location::External);
 }
 #[test]
 fn iterating_volatile() {
+    trussed::pipe::initialize_boxes();
     iterating(Location::Volatile);
     iterating_first(Location::Volatile);
     iterating_files_and_dirs(Location::Volatile);

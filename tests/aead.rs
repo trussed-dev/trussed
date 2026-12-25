@@ -15,6 +15,7 @@ const MECHANISMS: &[Mechanism] = &[
 
 #[test]
 fn test_invalid_key_size() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         for mechanism in MECHANISMS {
             let key = syscall!(client.generate_secret_key(16, Location::Volatile)).key;
@@ -26,6 +27,7 @@ fn test_invalid_key_size() {
 
 #[test]
 fn test_encrypt_bad_nonce_length() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         for mechanism in MECHANISMS {
             let key = syscall!(client.generate_secret_key(32, Location::Volatile)).key;
@@ -38,6 +40,7 @@ fn test_encrypt_bad_nonce_length() {
 
 #[test]
 fn test_decrypt_bad_lengths() {
+    trussed::pipe::initialize_boxes();
     client::get(|client| {
         for mechanism in MECHANISMS {
             let key = syscall!(client.generate_secret_key(32, Location::Volatile)).key;
