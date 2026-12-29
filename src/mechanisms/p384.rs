@@ -116,6 +116,25 @@ impl MechanismImpl for P384 {
         // - attributes: StorageAttributes
 
         let public_key = match request.format {
+            KeySerialization::Cose => {
+                let cose_public_key: cosey::P384PublicKey =
+                    cbor_smol::cbor_deserialize(&request.serialized_key)
+                        .map_err(|_| Error::CborError)?;
+
+                if cose_public_key.x.len() != SCALAR_SIZE || cose_public_key.y.len() != SCALAR_SIZE
+                {
+                    return Err(Error::InvalidSerializedKey);
+                }
+
+                let mut serialized_key = [4u8; 2 * SCALAR_SIZE + 1];
+
+                serialized_key[1..SCALAR_SIZE + 1].copy_from_slice(&cose_public_key.x);
+
+                serialized_key[SCALAR_SIZE + 1..].copy_from_slice(&cose_public_key.y);
+
+                p384::PublicKey::from_sec1_bytes(&serialized_key)
+                    .map_err(|_| Error::InvalidSerializedKey)?
+            }
             KeySerialization::Raw => {
                 if request.serialized_key.len() != 2 * SCALAR_SIZE {
                     return Err(Error::InvalidSerializedKey);
@@ -154,6 +173,21 @@ impl MechanismImpl for P384 {
         let public_key = load_public_key(keystore, &key_id)?;
 
         let serialized_key = match request.format {
+            KeySerialization::Cose => {
+                let affine_point = public_key.as_affine().to_sec1_point(false);
+
+                let cose_pk = cosey::P384PublicKey {
+                    x: cosey::Bytes::try_from(
+                        affine_point.x().ok_or(Error::InternalError)?.as_slice(),
+                    )
+                    .map_err(|_| Error::InternalError)?,
+                    y: cosey::Bytes::try_from(
+                        affine_point.y().ok_or(Error::InternalError)?.as_slice(),
+                    )
+                    .map_err(|_| Error::InternalError)?,
+                };
+                crate::cbor_serialize_bytes(&cose_pk).map_err(|_| Error::CborError)?
+            }
             KeySerialization::Raw => {
                 let mut serialized_key = SerializedKey::new();
                 let affine_point = public_key.as_affine().to_sec1_point(false);
