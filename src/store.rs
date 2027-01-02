@@ -179,6 +179,9 @@ pub fn write(
 }
 
 /// Creates parent directory if necessary, then writes.
+///
+/// If this fails, for example because the filesystem is full, a file that did not exist before is
+/// removed again.  For the volatile filesystem, empty parent directories are removed too.
 #[inline(never)]
 pub fn store(
     store: &impl Store,
@@ -187,11 +190,21 @@ pub fn store(
     contents: &[u8],
 ) -> Result<(), Error> {
     debug_now!("storing {}", &path);
-    create_directories(store.fs(location), path)?;
-    store
-        .fs(location)
-        .write(path, contents)
-        .map_err(|_| Error::FilesystemWriteFailure)
+    let fs = store.fs(location);
+    let existed = fs.exists(path);
+    let result = create_directories(fs, path).and_then(|_| {
+        fs.write(path, contents)
+            .map_err(|_| Error::FilesystemWriteFailure)
+    });
+    if result.is_err() && !existed {
+        // littlefs creates the directory entry before writing the data so a failed write leaves an
+        // empty file behind.
+        fs.remove(path).ok();
+        if location == Location::Volatile {
+            remove_empty_parents(fs, path);
+        }
+    }
+    result
 }
 
 #[inline(never)]
@@ -206,13 +219,20 @@ pub fn delete(store: &impl Store, location: Location, path: &Path) -> bool {
     if location != Location::Volatile {
         return true;
     }
+    remove_empty_parents(fs, path)
+}
+
+/// Removes all ancestors of the path that are empty directories, ignoring missing ones.
+fn remove_empty_parents(fs: &dyn DynFilesystem, path: &Path) -> bool {
     // first ancestor is the file itself
     for parent in path.ancestors().skip(1) {
         if &*parent == path!("/") {
             break;
         }
-        let Ok(meta) = fs.metadata(&parent) else {
-            return false;
+        let meta = match fs.metadata(&parent) {
+            Ok(meta) => meta,
+            Err(littlefs2_core::Error::NO_SUCH_ENTRY) => continue,
+            Err(_) => return false,
         };
         if meta.is_dir() && meta.is_empty() {
             if fs.remove_dir(&parent).is_err() {
